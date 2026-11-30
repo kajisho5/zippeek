@@ -48,12 +48,13 @@ for n in 1...12 {
 try "これは架空のあとがきです。\n".write(to: work.appendingPathComponent("サンプル漫画_第1巻/あとがき.txt"), atomically: true, encoding: .utf8)
 
 try? fm.removeItem(at: out)
-let zip = Process()
-zip.executableURL = URL(fileURLWithPath: "/usr/bin/zip")
-zip.currentDirectoryURL = work
-zip.arguments = ["-q", "-r", "-X", out.path, "サンプル漫画_第1巻"]
-try zip.run()
-zip.waitUntilExit()
+// （変数の名前を zip にすると、上で使っている並べる関数 zip(_:_:) と重なるので、別の名前にする）
+let archiver = Process()
+archiver.executableURL = URL(fileURLWithPath: "/usr/bin/zip")
+archiver.currentDirectoryURL = work
+archiver.arguments = ["-q", "-r", "-X", out.path, "サンプル漫画_第1巻"]
+try archiver.run()
+archiver.waitUntilExit()
 try? fm.removeItem(at: work)
-print(zip.terminationStatus == 0 ? "作成: \(out.path)" : "zip の作成に失敗")
-exit(zip.terminationStatus)
+print(archiver.terminationStatus == 0 ? "作成: \(out.path)" : "zip の作成に失敗")
+exit(archiver.terminationStatus)

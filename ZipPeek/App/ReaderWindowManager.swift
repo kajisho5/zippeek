@@ -69,20 +69,23 @@ final class ReaderWindowManager: NSObject, NSWindowDelegate {
     private func installKeyMonitor() {
         guard keyMonitor == nil else { return }
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            MainActor.assumeIsolated { self?.handleKey(event) ?? event }
+            // キーの監視はいつも主スレッドで呼ばれる。必要な値だけを取り出して渡す
+            let keyCode = event.keyCode, flags = event.modifierFlags, windowNumber = event.windowNumber
+            let handled = MainActor.assumeIsolated { self?.handleKey(keyCode, flags: flags, windowNumber: windowNumber) ?? false }
+            return handled ? nil : event
         }
     }
 
-    /// 読む窓が手前のときの、矢印キーなどでのページ送り。処理したら nil（ほかへは渡さない）
-    private func handleKey(_ event: NSEvent) -> NSEvent? {
-        guard let window = event.window, window.attachedSheet == nil,
-              let model = readers.first(where: { $0.window === window })?.model else { return event }
+    /// 読む窓が手前のときの、矢印キーなどでのページ送り。処理したら true（ほかへは渡さない）
+    private func handleKey(_ keyCode: UInt16, flags: NSEvent.ModifierFlags, windowNumber: Int) -> Bool {
+        guard let entry = readers.first(where: { $0.window.windowNumber == windowNumber }),
+              entry.window.attachedSheet == nil else { return false }
+        let model = entry.model
         // 文字を入力中（検索欄など）なら、そちらを優先する
-        if window.firstResponder is NSTextView { return event }
-        let modifiers = event.modifierFlags.intersection([.command, .control, .option])
-        guard modifiers.isEmpty else { return event }
-        let shift = event.modifierFlags.contains(.shift)
-        switch event.keyCode {
+        if entry.window.firstResponder is NSTextView { return false }
+        guard flags.intersection([.command, .control, .option]).isEmpty else { return false }
+        let shift = flags.contains(.shift)
+        switch keyCode {
         case 123: model.rightToLeft ? model.next() : model.previous()      // ←
         case 124: model.rightToLeft ? model.previous() : model.next()      // →
         case 125, 121: model.next()                                         // ↓・page down
@@ -90,9 +93,9 @@ final class ReaderWindowManager: NSObject, NSWindowDelegate {
         case 49: shift ? model.previous() : model.next()                    // スペース（shift で戻る）
         case 115: model.first()                                             // home
         case 119: model.last()                                              // end
-        default: return event
+        default: return false
         }
-        return nil
+        return true
     }
 
     // MARK: 後片付け
