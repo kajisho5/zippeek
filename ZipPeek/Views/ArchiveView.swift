@@ -70,6 +70,7 @@ private struct LoadedView: View {
             .animation(reduceMotion ? nil : .snappy, value: model.extraction != nil)
         }
         .navigationSubtitle(String(localized: "\(model.folderTitle) · \(model.visibleItems.count.formatted()) items"))
+        .sheet(isPresented: $model.showingRenumber) { RenumberSheet(model: model) }
         .searchable(text: $model.search, placement: .toolbar, prompt: Text(String(localized: "Search file names")))
         .toolbar { ArchiveToolbar(model: model, listing: listing) }
     }
@@ -143,6 +144,11 @@ private struct ArchiveToolbar: ToolbarContent {
             if listing.hasLegacyNames {
                 EncodingMenu(model: model, listing: listing)
             }
+            Button { model.openReader() } label: {
+                Label(String(localized: "Read"), systemImage: "book")
+            }
+            .help(model.readerBlocker ?? String(localized: "Read the images in order, like a book (arrow keys or a two-finger swipe turn the page)"))
+            .disabled(model.readerBlocker != nil)
             Button { model.chooseAndAdd() } label: {
                 Label(String(localized: "Add Files…"), systemImage: "plus")
             }
@@ -184,6 +190,8 @@ private struct MoreMenu: View {
                     .disabled(model.isRemote)
             }
             Divider()
+            Button(String(localized: "Number Pages Evenly…")) { model.requestRenumber() }
+                .disabled(model.renumberBlocker != nil || model.extraction != nil || model.editing != nil)
             Button(String(localized: "Check for Damage")) { model.verify() }
                 .disabled(model.isRemote || model.verifying || model.extraction != nil || model.editing != nil)
         } label: {
@@ -267,6 +275,9 @@ private struct FileTable: View {
             if chosen.count == 1, let one = chosen.first, !one.isFolder {
                 if ArchiveKind.isArchive(URL(fileURLWithPath: one.name)) {
                     Button(String(localized: "Look Inside")) { model.openNested(one) }
+                }
+                if PageNumbering.isImageName(one.name), model.readerBlocker == nil, !one.isEncrypted {
+                    Button(String(localized: "Read from Here")) { model.openReader(startingAt: one) }
                 }
                 Button(String(localized: "Preview")) { model.preview(one) }
                 Button(String(localized: "Open in Default App")) { model.openInDefaultApp(one) }

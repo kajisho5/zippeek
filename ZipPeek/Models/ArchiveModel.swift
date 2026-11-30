@@ -59,6 +59,8 @@ final class ArchiveModel {
     /// errorMessage の見出し（nil なら「取り出せませんでした」）
     var errorTitle: String?
     var previewURL: URL?
+    /// 「番号をそろえる」の画面を出しているか
+    var showingRenumber = false
 
     /// この窓で入力されたパスワード（窓を閉じたら消える。保存しない）
     private var password: String?
@@ -115,6 +117,8 @@ final class ArchiveModel {
                 self.loadSeconds = Date().timeIntervalSince(start)
                 self.state = .loaded
                 if let path = self.folderPath, !path.isEmpty, listing.items(in: path).isEmpty { self.folderPath = "" }
+                // 続けて読む窓を開いていたら、そちらも読み直す
+                ReaderWindowManager.shared.archiveDidReload(self)
             case .failure(let error):
                 if let e = error as? SevenZipError, e == .needsPassword || e == .wrongPassword {
                     // 名前まで隠された7zなど：パスワードを聞いてから一覧を出す
@@ -574,6 +578,7 @@ final class ArchiveModel {
     }
 
     func close() {
+        ReaderWindowManager.shared.closeAll(for: self)
         watchTimer?.invalidate()
         watchTimer = nil
         watched.removeAll()

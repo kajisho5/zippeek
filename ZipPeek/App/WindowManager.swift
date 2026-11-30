@@ -71,6 +71,13 @@ final class WindowManager: NSObject, NSWindowDelegate {
         model.load()
     }
 
+    /// その圧縮ファイルの中身を見る窓を手前に出して、「番号をそろえる」の画面を開く（読む窓のボタンから）
+    func showRenumber(for url: URL) {
+        guard let entry = archiveWindows[url] else { return }
+        entry.window.makeKeyAndOrderFront(nil)
+        entry.model.requestRenumber()
+    }
+
     /// メニュー「リンクのままのぞく…」：zip のリンクを貼ると、ダウンロードせずに中身を見る窓で開く
     func openLink() {
         let a = NSAlert()
