@@ -54,6 +54,14 @@ final class ReaderPagesController: NSPageController, NSPageControllerDelegate {
         sync(animated: false)
     }
 
+    /// 窓の大きさが決まったとき・変わったときに、今のページの表示も同じ大きさにする
+    /// （最初は大きさ 0 のまま置かれるので、ここで合わせないと1ページ目が出ない）
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        guard !isSwiping, !isAnimating, let page = selectedViewController?.view, page.frame != view.bounds else { return }
+        page.frame = view.bounds
+    }
+
     /// 画面上の並び順（左から）での番号
     private func visualIndex(forSpread s: Int) -> Int {
         model.rightToLeft ? model.spreads.count - 1 - s : s
@@ -179,6 +187,7 @@ final class ReaderSpreadViewController: NSViewController {
         message.translatesAutoresizingMaskIntoConstraints = false
 
         let container = NSView()
+        container.autoresizingMask = [.width, .height]
         container.wantsLayer = true
         container.layer?.backgroundColor = NSColor.black.cgColor
         scroll.frame = container.bounds
