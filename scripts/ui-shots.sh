@@ -350,11 +350,11 @@ $T press $ID "More" "その他" | tee -a "$LOG"; sleep 1
 $T press $ID "Number Pages Evenly…" "番号をそろえる…" | tee -a "$LOG"; sleep 3
 $T dump $ID > "$OUT/ax-renumber.txt" 2>&1
 shot "test-16-renumber-sheet" 1
-if $T has $ID "9 of 12 images will be renamed" "12 個のうち 9 個の名前が変わります" > /dev/null; then echo "合格: 変わる件数（12個のうち9個）が出た" | tee -a "$LOG"
+if $T has $ID "12 of 12 images will be renamed" "12 個のうち 12 個の名前が変わります" > /dev/null; then echo "合格: 変わる件数（12個のうち12個。10〜12 も 010〜012 になる）が出た" | tee -a "$LOG"
 else echo "不合格: 番号をそろえる画面の件数が違う" | tee -a "$LOG"; fi
 $T press $ID "Save New ZIP…" "新しいzipを保存…" | tee -a "$LOG"; sleep 3
 shot "test-17-renumber-save" 1
-$T press $ID "Save" "保存" | tee -a "$LOG"; sleep 6
+$T key 36; sleep 6   # 保存先を聞く画面で return（標準のボタン「保存」）
 NEW=$(ls ~/Desktop/zp-read/ | grep -v '^manga-sample.zip$' | head -1)
 echo "できた zip: ${NEW:-なし}" | tee -a "$LOG"
 if [ -n "$NEW" ] && LC_ALL=en_US.UTF-8 "$Z" l -ba ~/Desktop/zp-read/"$NEW" | grep -q "本編/001.jpg" \

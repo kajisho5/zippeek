@@ -107,7 +107,9 @@ private struct PlanPreview: View {
         for c in plan.changes where picked.count < min(4, plan.changes.count) && !picked.contains(c) {
             picked.append(c)
         }
-        return picked
+        // 見本も、ページの順（1, 2 … 10）に並べる
+        let position = Dictionary(uniqueKeysWithValues: plan.changes.enumerated().map { ($1.entryIndex, $0) })
+        return picked.sorted { (position[$0.entryIndex] ?? 0) < (position[$1.entryIndex] ?? 0) }
     }
 
     var body: some View {
