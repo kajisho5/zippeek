@@ -2882,6 +2882,512 @@
           }
         }
       }
+    },
+    "This file couldn’t be shown as an image.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このファイルは画像として表示できませんでした。"
+          }
+        }
+      }
+    },
+    "Page %lld of %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld ページ中 %1$lld ページ目"
+          }
+        }
+      }
+    },
+    "Pages %lld and %lld of %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%3$lld ページ中 %1$lld・%2$lld ページ目"
+          }
+        }
+      }
+    },
+    "Position": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今の位置"
+          }
+        }
+      }
+    },
+    "Right to Left": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右から左"
+          }
+        }
+      }
+    },
+    "Read from right to left, like Japanese comics. Turn off for left to right.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本の漫画のように、右から左へ読みます。オフにすると左から右です。"
+          }
+        }
+      }
+    },
+    "Pages": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見開き"
+          }
+        }
+      }
+    },
+    "One Page": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1ページずつ"
+          }
+        }
+      }
+    },
+    "Two Pages": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見開き（2ページ）"
+          }
+        }
+      }
+    },
+    "Two Pages, Cover Alone": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見開き（表紙は1枚）"
+          }
+        }
+      }
+    },
+    "Show one page or two pages side by side": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1ページずつ見るか、2ページ並べて見るかを選びます"
+          }
+        }
+      }
+    },
+    "Full Screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全画面"
+          }
+        }
+      }
+    },
+    "Fill the screen (press esc to leave)": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面いっぱいに表示します（esc キーで戻ります）"
+          }
+        }
+      }
+    },
+    "Number Pages Evenly…": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "番号をそろえる…"
+          }
+        }
+      }
+    },
+    "Make page numbers the same length (1.jpg → 001.jpg) so other apps show them in order": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "番号のけた数をそろえます（1.jpg → 001.jpg）。ほかのアプリでも正しい順に並びます"
+          }
+        }
+      }
+    },
+    "Page %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ページ"
+          }
+        }
+      }
+    },
+    "The archive isn’t loaded yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ読み込み中です。"
+          }
+        }
+      }
+    },
+    "Archives opened from a link can’t be read page by page yet. Download the archive first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リンクのままのぞいている圧縮ファイルは、まだ続けて読めません。先にダウンロードしてください。"
+          }
+        }
+      }
+    },
+    "Reading page by page works with ZIP and CBZ archives for now.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続けて読めるのは、今のところ zip と cbz だけです。"
+          }
+        }
+      }
+    },
+    "There are no images to read in this archive.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この圧縮ファイルには、読める画像がありません。"
+          }
+        }
+      }
+    },
+    "Couldn’t Open the Reader": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読む窓を開けませんでした"
+          }
+        }
+      }
+    },
+    "Page numbers can be evened out in ZIP and CBZ archives only.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "番号をそろえられるのは zip と cbz だけです。"
+          }
+        }
+      }
+    },
+    "Couldn’t Number Pages Evenly": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "番号をそろえられませんでした"
+          }
+        }
+      }
+    },
+    "%@ (numbered)": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@（番号そろえ）"
+          }
+        }
+      }
+    },
+    "The original archive is kept as it is.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元の圧縮ファイルはそのまま残ります。"
+          }
+        }
+      }
+    },
+    "Choose a different name from the original archive, or turn off “Keep the original and make a new ZIP”.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元の圧縮ファイルとは別の名前にするか、「元のzipは残して、新しいzipを作る」をオフにしてください。"
+          }
+        }
+      }
+    },
+    "Rename %lld images inside “%@”?": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%2$@」の中の画像 %1$lld 個の名前を変えますか？"
+          }
+        }
+      }
+    },
+    "The archive itself is changed. This can’t be undone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圧縮ファイルそのものを書きかえます。元に戻せません。"
+          }
+        }
+      }
+    },
+    "Numbering pages…": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "番号をそろえています…"
+          }
+        }
+      }
+    },
+    "Number Pages Evenly": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "番号をそろえる"
+          }
+        }
+      }
+    },
+    "Makes the numbers in image names the same length, so other apps show the pages in the right order too.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像の名前の番号のけた数をそろえます。ほかのアプリでも正しい順に並ぶようになります。"
+          }
+        }
+      }
+    },
+    "How to number": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そろえ方"
+          }
+        }
+      }
+    },
+    "Add leading zeros (1 → 001)": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0をつけてけたをそろえる（1 → 001）"
+          }
+        }
+      }
+    },
+    "Renumber from 1": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1から番号をふり直す"
+          }
+        }
+      }
+    },
+    "1.jpg becomes 001.jpg. The numbers themselves stay the same.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1.jpg が 001.jpg になります。番号そのものは変えません。"
+          }
+        }
+      }
+    },
+    "Pages are numbered 001, 002, … in their current order, even if numbers were skipped.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今の並び順のまま 001、002…とふり直します。番号が飛んでいても詰めます。"
+          }
+        }
+      }
+    },
+    "Keep the original and make a new ZIP": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元のzipは残して、新しいzipを作る"
+          }
+        }
+      }
+    },
+    "The archive itself will be changed. This can’t be undone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圧縮ファイルそのものを書きかえます。元に戻せません。"
+          }
+        }
+      }
+    },
+    "Save New ZIP…": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいzipを保存…"
+          }
+        }
+      }
+    },
+    "Rename in This ZIP…": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このzipの中で変更…"
+          }
+        }
+      }
+    },
+    "All %lld images already have evenly numbered names. There’s nothing to change.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個の画像は、すでに番号がそろっています。変えるものはありません。"
+          }
+        }
+      }
+    },
+    "%@ becomes %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ が %2$@ になります"
+          }
+        }
+      }
+    },
+    "%lld of %lld images will be renamed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld 個のうち %1$lld 個の名前が変わります"
+          }
+        }
+      }
+    },
+    "Read": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読む"
+          }
+        }
+      }
+    },
+    "Read the images in order, like a book (arrow keys or a two-finger swipe turn the page)": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像を本のように続けて読みます（矢印キーか、2本指のスワイプでページをめくります）"
+          }
+        }
+      }
+    },
+    "Read from Here": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここから読む"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

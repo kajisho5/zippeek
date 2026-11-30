@@ -4,7 +4,7 @@ import Foundation
 public enum ArchiveKind {
     /// 解凍の対象として扱う拡張子（7-Zipが読めるもののうち、よく使うもの）
     public static let archiveExtensions: Set<String> = [
-        "zip", "zipx", "7z", "rar", "tar", "gz", "tgz", "bz2", "tbz", "tbz2", "xz", "txz", "zst", "tzst",
+        "zip", "zipx", "cbz", "7z", "rar", "tar", "gz", "tgz", "bz2", "tbz", "tbz2", "xz", "txz", "zst", "tzst",
         "lz", "tlz", "lzma", "z", "iso", "lzh", "lha", "cab", "arj", "cpio", "wim", "xar", "pkg", "rpm", "deb",
         "001", "z01", "zx01", "apfs"
     ]
@@ -20,7 +20,8 @@ public enum ArchiveKind {
 
     /// zip（自前で目次を読める形式）かどうか
     public static func isZip(_ url: URL) -> Bool {
-        ["zip", "zipx"].contains(url.pathExtension.lowercased())
+        // cbz は、画像を zip にまとめて拡張子を変えたもの（漫画などで使われる）
+        ["zip", "zipx", "cbz"].contains(url.pathExtension.lowercased())
     }
 
     /// 分割の途中のファイルを渡されたら先頭のファイルに直す

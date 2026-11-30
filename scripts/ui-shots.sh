@@ -293,6 +293,80 @@ quit
 
 # 11) ドライブとして開く（FSKit）は、署名つきでないと動かないので release.yml の確かめ（verify）で試す
 
+# 12) 0.6.0 の機能：続けて読む（読む窓）、番号をそろえる
+quit
+defaults delete $ID 2>/dev/null; defaults write $ID hasSeenWelcome -bool true
+# 向きと並べ方を決めておく（右から左・1ページずつ）
+defaults write $ID readerRightToLeft -bool true; defaults write $ID readerLayout -string single
+osascript -e 'tell application "Finder" to close every window' 2>/dev/null || true
+rm -rf ~/Desktop/zp-read && mkdir -p ~/Desktop/zp-read
+swift scripts/make-manga-sample.swift ~/Desktop/zp-read/manga-sample.zip | tee -a "$LOG"
+open -a "$APP" ~/Desktop/zp-read/manga-sample.zip; sleep 6
+$T move $ID 0 40 900 600
+# 一番上には画像がないが、「読む」は画像のあるフォルダ（本編）を自動で選ぶ
+$T press $ID "Read" "読む" | tee -a "$LOG"; sleep 5
+$T windows $ID | tee "$OUT/ui-test-windows-5.txt"
+$T dump $ID > "$OUT/ax-reader.txt" 2>&1
+shot "test-12-reader" 1
+if $T has $ID "1 / 12" > /dev/null; then echo "合格: 読む窓が開き、番号順の1ページ目が出た" | tee -a "$LOG"
+else echo "不合格: 読む窓が開かなかった" | tee -a "$LOG"; fi
+$T key 123; sleep 2   # ←（右から左なので「次へ」）
+if $T has $ID "2 / 12" > /dev/null; then echo "合格: ← キーで次のページへ進んだ" | tee -a "$LOG"
+else echo "不合格: ← キーで進まなかった" | tee -a "$LOG"; fi
+$T key 49; sleep 2    # スペース（次へ）
+$T key 124; sleep 2   # →（戻る）
+$T key 49; sleep 2
+if $T has $ID "3 / 12" > /dev/null; then echo "合格: スペースと → キーで行き来できた" | tee -a "$LOG"
+else echo "不合格: スペースと → キーの動きが違う" | tee -a "$LOG"; fi
+$T key 119; sleep 2   # end
+if $T has $ID "12 / 12" > /dev/null; then echo "合格: end キーで最後のページ（12。10 の後ろ）へ" | tee -a "$LOG"
+else echo "不合格: end キーで最後へ行かなかった" | tee -a "$LOG"; fi
+shot "test-13-reader-last" 1
+quit
+# 見開き（表紙は1枚）で開き直す。読みかけの位置（最後のページ）を覚えているはず
+defaults write $ID readerLayout -string spreadCoverAlone
+open -a "$APP" ~/Desktop/zp-read/manga-sample.zip; sleep 6
+$T press $ID "Read" "読む" | tee -a "$LOG"; sleep 5
+if $T has $ID "12 / 12" > /dev/null; then echo "合格: 読みかけの位置を覚えていた" | tee -a "$LOG"
+else echo "不合格: 読みかけの位置を覚えていなかった" | tee -a "$LOG"; fi
+$T key 115; sleep 2; $T key 123; sleep 3   # home → 次の見開き
+shot "test-14-reader-spread" 1
+if $T has $ID "2–3 / 12" > /dev/null; then echo "合格: 見開き（2–3ページ）で表示した" | tee -a "$LOG"
+else echo "不合格: 見開きの表示が違う" | tee -a "$LOG"; fi
+# 英語のままライトの設定でも、読む窓は黒い見た目。日本語でも1枚撮る
+quit
+"$BIN" -AppleLanguages "(ja)" &
+sleep 5
+open -a "$APP" ~/Desktop/zp-read/manga-sample.zip; sleep 6
+$T press $ID "Read" "読む" | tee -a "$LOG"; sleep 5
+shot "test-15-reader-ja" 1
+quit
+
+# 番号をそろえる：新しい zip を作る（元は残す）
+defaults delete $ID 2>/dev/null; defaults write $ID hasSeenWelcome -bool true
+open -a "$APP" ~/Desktop/zp-read/manga-sample.zip; sleep 6
+$T move $ID 0 40 900 600
+$T press $ID "More" "その他" | tee -a "$LOG"; sleep 1
+$T press $ID "Number Pages Evenly…" "番号をそろえる…" | tee -a "$LOG"; sleep 3
+$T dump $ID > "$OUT/ax-renumber.txt" 2>&1
+shot "test-16-renumber-sheet" 1
+if $T has $ID "12 of 12 images will be renamed" "12 個のうち 12 個の名前が変わります" > /dev/null; then echo "合格: 変わる件数（12個のうち12個。10〜12 も 010〜012 になる）が出た" | tee -a "$LOG"
+else echo "不合格: 番号をそろえる画面の件数が違う" | tee -a "$LOG"; fi
+$T press $ID "Save New ZIP…" "新しいzipを保存…" | tee -a "$LOG"; sleep 3
+shot "test-17-renumber-save" 1
+$T key 36; sleep 6   # 保存先を聞く画面で return（標準のボタン「保存」）
+NEW=$(ls ~/Desktop/zp-read/ | grep -v '^manga-sample.zip$' | head -1)
+echo "できた zip: ${NEW:-なし}" | tee -a "$LOG"
+if [ -n "$NEW" ] && LC_ALL=en_US.UTF-8 "$Z" l -ba ~/Desktop/zp-read/"$NEW" | grep -q "本編/001.jpg" \
+   && LC_ALL=en_US.UTF-8 "$Z" l -ba ~/Desktop/zp-read/"$NEW" | grep -q "本編/012.jpg" \
+   && LC_ALL=en_US.UTF-8 "$Z" t ~/Desktop/zp-read/"$NEW" > /dev/null; then echo "合格: 番号をそろえた新しい zip ができ、壊れていない" | tee -a "$LOG"
+else echo "不合格: 番号をそろえた zip ができなかった" | tee -a "$LOG"; fi
+if LC_ALL=en_US.UTF-8 "$Z" l -ba ~/Desktop/zp-read/manga-sample.zip | grep -q "本編/1.jpg"; then echo "合格: 元の zip はそのまま" | tee -a "$LOG"
+else echo "不合格: 元の zip が変わった" | tee -a "$LOG"; fi
+[ -n "$NEW" ] && LC_ALL=en_US.UTF-8 "$Z" l -ba ~/Desktop/zp-read/"$NEW" | tee -a "$LOG"
+quit
+echo "== 画面操作テストのまとめ"; grep -E "^(合格|不合格)" "$LOG" || true
+
 # 落ちたときの記録（あれば）
 mkdir -p "$OUT/crash"
 cp ~/Library/Logs/DiagnosticReports/ZipPeek* "$OUT/crash/" 2>/dev/null || true
