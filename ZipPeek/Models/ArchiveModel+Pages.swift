@@ -24,6 +24,17 @@ extension ArchiveModel {
         }
     }
 
+    /// 続けて読める画像が入っているフォルダ（名前の数字順）。読み終わったら次のフォルダへ進むのに使う
+    func readerFolders() -> [String] {
+        guard let listing, listing.source == .zip, !isRemote else { return [] }
+        var seen = Set<String>()
+        var folders: [String] = []
+        for f in listing.allFiles where !f.isEncrypted && f.entryIndex != nil && PageNumbering.isImageName(f.name) {
+            if seen.insert(f.parentPath).inserted { folders.append(f.parentPath) }
+        }
+        return folders.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
     /// 読む対象のフォルダとページ。今見ているフォルダに画像がなければ、画像のある最初のフォルダ
     func readerTarget(preferring item: ArchiveItem? = nil) -> (folder: String, pages: [ArchiveItem])? {
         guard let listing, listing.source == .zip, !isRemote else { return nil }
@@ -89,6 +100,11 @@ extension ArchiveModel {
             return
         }
         showingRenumber = true
+    }
+
+    /// 読み込みが終わってから「番号をそろえる」を出す（読む窓のボタンで、中身を見る窓を開いたばかりのとき）
+    func requestRenumberWhenLoaded() {
+        if state == .loaded { requestRenumber() } else { pendingRenumber = true }
     }
 
     /// 番号をそろえた zip を書き出す。keepOriginal なら新しい zip として保存し、そうでなければ元の zip を置きかえる

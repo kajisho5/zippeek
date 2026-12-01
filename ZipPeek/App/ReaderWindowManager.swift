@@ -50,12 +50,14 @@ final class ReaderWindowManager: NSObject, NSWindowDelegate {
 
     /// zip の中身が読み直されたら、開いている読む窓も同じフォルダで読み直す（画像がなくなっていたら閉じる）
     func archiveDidReload(_ archive: ArchiveModel) {
-        for entry in readers where entry.model.archive === archive {
+        // 同じ zip を読んでいる窓すべて（続けて開いた zip を、あとから中身を見る窓でも開いた場合を含む）
+        let url = archive.url.standardizedFileURL
+        for entry in readers where entry.model.archive === archive || entry.model.archive.url.standardizedFileURL == url {
             let pages = archive.readerPages(in: entry.model.folder)
             if pages.isEmpty {
                 entry.window.close()
             } else {
-                entry.model.reload(folder: entry.model.folder, pages: pages)
+                entry.model.reload(from: archive, pages: pages)
             }
         }
     }
@@ -102,7 +104,10 @@ final class ReaderWindowManager: NSObject, NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         guard let window = notification.object as? NSWindow else { return }
+        let closing = readers.filter { $0.window === window }
         readers.removeAll { $0.window === window }
+        // 一覧から外してから片付ける（この窓が自分で開いた zip を閉じる）
+        for entry in closing { entry.model.close() }
         if readers.isEmpty, let keyMonitor {
             NSEvent.removeMonitor(keyMonitor)
             self.keyMonitor = nil

@@ -3388,6 +3388,94 @@
           }
         }
       }
+    },
+    "Next: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次：%@"
+          }
+        }
+      }
+    },
+    "Previous: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前：%@"
+          }
+        }
+      }
+    },
+    "“%@” couldn’t be opened to read on, or it has no images.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」を続けて開けませんでした。開けないか、画像が入っていません。"
+          }
+        }
+      }
+    },
+    "Up Next": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次は"
+          }
+        }
+      }
+    },
+    "Before This": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前は"
+          }
+        }
+      }
+    },
+    "Turn the page once more to keep reading.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度ページを進めると、続けて開きます。"
+          }
+        }
+      }
+    },
+    "Turn back once more to open it at its last page.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度ページを戻すと、最後のページから開きます。"
+          }
+        }
+      }
+    },
+    "Couldn’t Keep Reading": {
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続けて開けませんでした"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
