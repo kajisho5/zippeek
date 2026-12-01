@@ -18,6 +18,12 @@ struct ReaderView: View {
         .navigationTitle(model.archive.url.lastPathComponent)
         .navigationSubtitle(model.folder.isEmpty ? String(localized: "All") : model.folder)
         .toolbar { ReaderToolbar(model: model) }
+        .alert(String(localized: "Couldn’t Keep Reading"),
+               isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) {
+            Button("OK", role: .cancel) { model.notice = nil }
+        } message: {
+            Text(model.notice ?? "")
+        }
     }
 }
 

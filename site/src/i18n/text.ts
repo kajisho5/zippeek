@@ -7,7 +7,7 @@ export const sponsors = 'https://github.com/sponsors/kajisho5';
 export const extractFormats = ['zip', '7z', 'rar', 'tar', 'gz', 'bz2', 'xz', 'zst', 'iso', 'lzh', 'cab', 'arj', 'cpio', 'wim', 'xar', 'rpm', 'deb'];
 export const createFormats = ['zip', '7z', 'tar.gz', 'tar.xz', 'tar.bz2', 'tar', 'dmg'];
 
-export type IconName = 'extract' | 'drop' | 'menu' | 'kana' | 'stack' | 'lock' | 'link' | 'shield' | 'shortcut' | 'drive';
+export type IconName = 'extract' | 'drop' | 'menu' | 'kana' | 'stack' | 'lock' | 'link' | 'shield' | 'shortcut' | 'drive' | 'book' | 'next' | 'digits';
 
 const en = {
   lang: 'en',
@@ -44,6 +44,9 @@ const en = {
       { icon: 'drive', title: 'Open as a drive', body: 'On macOS 26 or later, an archive opens in Finder like a USB drive. Any app reads the files inside directly — nothing is extracted until a file is opened.' },
       { icon: 'shield', title: 'Check for damage', body: 'Test every file without extracting, and get the SHA-256 to compare. Apps you extract keep the Mac’s download safety check.' },
       { icon: 'shortcut', title: 'Shortcuts', body: 'Compress, extract, list and check archives from the Shortcuts app. Open a ZIP inside a ZIP, rename items, and edit files in place.' },
+      { icon: 'book', title: 'Read page by page', body: 'Read the images in a ZIP or CBZ like a book, without extracting. Pages come in number order (1, 2 … 10). Turn them with the arrow keys or a two-finger swipe.' },
+      { icon: 'next', title: 'Keep reading', body: 'At the last page, ZipPeek shows what’s next. Turn once more and it opens the next folder, or the next ZIP in the same place (volume 1, 2 … 10).' },
+      { icon: 'digits', title: 'Number pages evenly', body: 'Make a new ZIP where 1.jpg becomes 001.jpg, so every app shows the pages in order. The image data is copied as it is.' },
     ] as { icon: IconName; title: string; body: string }[],
   },
   how: {
@@ -89,6 +92,7 @@ const en = {
       { q: 'Does the Space key work for 7z and rar?', a: 'Yes, from version 0.3: zip, 7z, rar and tar (including .tar.gz). Other formats open in the ZipPeek window: right-click → Look Inside with ZipPeek.' },
       { q: 'Can I open an archive like a USB drive?', a: 'Yes, from version 0.5 on macOS 26 or later: More → Open as Drive. It’s read-only. Turn on ZipPeek’s file system extension once in System Settings → General → Login Items & Extensions → ZipPeek ⓘ → FSKit Modules.' },
       { q: 'Can I look inside a ZIP on the web without downloading it?', a: 'Yes, from version 0.4. Choose File → Look Inside a Link… and paste the link. ZipPeek reads only the table of contents and downloads just the files you take out. It works with servers that allow reading part of a file, which most do.' },
+      { q: 'Can I read comics or scanned pages in a ZIP?', a: 'Yes, from version 0.6. Open the ZIP or CBZ and click Read. Pages are shown in number order, so 10 doesn’t come right after 1. Two-page spreads, right-to-left reading and full screen are supported, and from 0.6.1 it carries on to the next ZIP in the same folder. More → Number Pages Evenly… makes a ZIP that other apps show in order too.' },
       { q: 'Can I use ZipPeek in Shortcuts?', a: 'Yes, from version 0.4: Compress Files, Extract Archive, Get Contents of Archive and Check Archive for Damage.' },
       { q: 'Can I add or remove files inside a ZIP?', a: 'Yes, from version 0.3, for zip and 7z. Drag files into the ZipPeek window (or click Add Files…) to add them; select items and press Delete to remove them. ZipPeek asks before changing the archive. Password-protected and split archives can’t be changed.' },
       { q: 'My ZIP came from Windows and the names look broken.', a: 'ZipPeek detects Shift_JIS names automatically. If the guess is wrong, switch it with File Name Encoding in the toolbar.' },
@@ -148,6 +152,9 @@ const ja: Text = {
       { icon: 'drive', title: 'ドライブとして開く', body: 'macOS 26 以降なら、圧縮ファイルを USB メモリのように Finder につなげます。どのアプリからも中のファイルをそのまま開け、開くまで何も解凍しません。' },
       { icon: 'shield', title: '壊れていないか確認', body: '解凍せずに全ファイルを確かめ、SHA-256 も出します。解凍したアプリにも Mac の安全確認がきちんと働きます。' },
       { icon: 'shortcut', title: 'ショートカット対応', body: '圧縮・解凍・一覧・確認をショートカット App から。zip の中の zip を開く、中で名前変更、開いて直したら書き戻しも。' },
+      { icon: 'book', title: '続けて読む', body: 'zip・cbz の中の画像を、展開せずに本のように読めます。ページは番号順（1, 2 … 10）。矢印キーか、2本指のスワイプでめくります。' },
+      { icon: 'next', title: '次の巻へそのまま', body: '最後のページまで読むと「次は」の案内が出ます。もう一度めくれば、次のフォルダや、同じ場所にある次の zip（第1巻、第2巻 … 第10巻）を続けて開きます。' },
+      { icon: 'digits', title: '番号をそろえる', body: '1.jpg を 001.jpg に直した新しい zip を作ります。どのアプリでも正しい順に並びます。中身のデータは写すだけです。' },
     ],
   },
   how: {
@@ -193,6 +200,7 @@ const ja: Text = {
       { q: '7zやrarもスペースキーで見られる？', a: '0.3から見られます。zip・7z・rar・tar（.tar.gzなども）に対応。ほかの形式はZipPeekの窓で開けます（右クリック →「ZipPeekで中身を見る」）。' },
       { q: '圧縮ファイルを USB メモリのように開ける？', a: '0.5 から、macOS 26 以降で開けます。「その他」→「ドライブとして開く」。読み取り専用です。最初に一度「システム設定」→「一般」→「ログイン項目と機能拡張」→ ZipPeek の ⓘ →「FSKit Modules」をオンにしてください。' },
       { q: 'ネットにある zip を、ダウンロードせずにのぞける？', a: '0.4 からできます。「ファイル」→「リンクのままのぞく…」でリンクを貼るだけ。目次だけを読み、取り出したファイルの分だけダウンロードします。ファイルの一部だけを読む仕組みに対応したサーバーで使えます（たいていは対応しています）。' },
+      { q: 'zip に入った漫画やスキャンした画像を読める？', a: '0.6 から読めます。zip・cbz を開いて「読む」を押してください。番号順に並ぶので、1 の次が 10 になりません。見開き、右から左、全画面に対応し、0.6.1 からは同じフォルダの次の zip へそのまま進めます。「その他」→「番号をそろえる…」で、ほかのアプリでも正しい順に並ぶ zip も作れます。' },
       { q: 'ショートカット App で使える？', a: '0.4 から使えます。「ファイルを圧縮」「圧縮ファイルを解凍」「圧縮ファイルの中身を取得」「圧縮ファイルが壊れていないか確かめる」があります。' },
       { q: 'zipの中にファイルを足したり消したりできる？', a: '0.3から、zipと7zでできます。ZipPeekの窓にファイルをドラッグする（または「追加…」）と追加、選んでdeleteキーで削除。変更の前に必ず確認します。パスワード付きや分割された圧縮ファイルは変更できません。' },
       { q: 'Windowsから来たzipの名前が化けている', a: '自動で判定しますが、外れたときはツールバーの「ファイル名の文字コード」で切り替えてください。' },

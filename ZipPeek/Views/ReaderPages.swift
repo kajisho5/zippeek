@@ -71,6 +71,12 @@ final class ReaderPagesController: NSPageController, NSPageControllerDelegate {
         model.rightToLeft ? model.spreads.count - 1 - v : v
     }
 
+    /// 並べる物は「組の最初の値（ページ番号か、案内を表す値）」で表す。
+    /// 途中で案内が足されて組の数が変わっても、同じ値は同じ組を指す
+    private func key(forVisualIndex v: Int) -> Int {
+        model.spreads[spread(forVisualIndex: v)].first ?? 0
+    }
+
     /// モデルの状態に合わせる（並べ直し、または今の組への移動）
     func sync(animated: Bool) {
         guard isViewLoaded, !model.spreads.isEmpty, !isSwiping else { return }
@@ -78,9 +84,9 @@ final class ReaderPagesController: NSPageController, NSPageControllerDelegate {
         let target = visualIndex(forSpread: model.spreadIndex)
         if key != arrangedKey {
             arrangedKey = key
-            arrangedObjects = (0..<model.spreads.count).map { NSNumber(value: spread(forVisualIndex: $0)) }
+            arrangedObjects = (0..<model.spreads.count).map { NSNumber(value: self.key(forVisualIndex: $0)) }
             selectedIndex = target
-            (selectedViewController as? ReaderSpreadViewController)?.show(spread: model.spreadIndex, force: true)
+            (selectedViewController as? ReaderSpreadViewController)?.show(key: model.currentSpread.first, force: true)
             model.prefetchAround()
             return
         }
@@ -117,7 +123,7 @@ final class ReaderPagesController: NSPageController, NSPageControllerDelegate {
     }
 
     func pageController(_ pageController: NSPageController, prepare viewController: NSViewController, with object: Any?) {
-        (viewController as? ReaderSpreadViewController)?.show(spread: (object as? NSNumber)?.intValue, force: false)
+        (viewController as? ReaderSpreadViewController)?.show(key: (object as? NSNumber)?.intValue, force: false)
     }
 
     func pageControllerWillStartLiveTransition(_ pageController: NSPageController) {
@@ -126,8 +132,8 @@ final class ReaderPagesController: NSPageController, NSPageControllerDelegate {
 
     /// スワイプでめくり終えた（アニメーションはまだ途中）
     func pageController(_ pageController: NSPageController, didTransitionTo object: Any) {
-        guard let s = (object as? NSNumber)?.intValue else { return }
-        model.go(toSpread: s)
+        guard let key = (object as? NSNumber)?.intValue else { return }
+        model.go(toSpreadStartingAt: key)
     }
 
     func pageControllerDidEndLiveTransition(_ pageController: NSPageController) {
@@ -147,6 +153,13 @@ final class ReaderSpreadViewController: NSViewController {
     private let canvas = PageCanvasView()
     private let spinner = NSProgressIndicator()
     private let message = NSTextField(wrappingLabelWithString: "")
+    /// 「次は ○○」の案内
+    private let guideCaption = NSTextField(labelWithString: "")
+    private let guideName = NSTextField(wrappingLabelWithString: "")
+    private let guideHint = NSTextField(wrappingLabelWithString: "")
+    private let guideButton = NSButton(title: "", target: nil, action: nil)
+    private lazy var guide = NSStackView(views: [guideCaption, guideName, guideHint, guideButton])
+    private var guideForward = true
     /// 今出しているもの（組の番号だけでなく、並べ方・向き・読み直しの回数も含めて覚える）
     private var shownKey = ""
     private var token = 0
@@ -186,6 +199,28 @@ final class ReaderSpreadViewController: NSViewController {
         message.isHidden = true
         message.translatesAutoresizingMaskIntoConstraints = false
 
+        guideCaption.font = .systemFont(ofSize: NSFont.systemFontSize)
+        guideCaption.textColor = NSColor(white: 0.72, alpha: 1)
+        guideName.font = .systemFont(ofSize: 24, weight: .semibold)
+        guideName.textColor = .white
+        guideName.alignment = .center
+        guideName.maximumNumberOfLines = 3
+        guideName.lineBreakMode = .byTruncatingMiddle
+        guideHint.font = .systemFont(ofSize: NSFont.systemFontSize)
+        guideHint.textColor = NSColor(white: 0.72, alpha: 1)
+        guideHint.alignment = .center
+        guideButton.bezelStyle = .rounded
+        guideButton.controlSize = .large
+        guideButton.target = self
+        guideButton.action = #selector(openNeighbor)
+        guide.orientation = .vertical
+        guide.alignment = .centerX
+        guide.spacing = 10
+        guide.setCustomSpacing(18, after: guideHint)
+        guide.appearance = NSAppearance(named: .darkAqua)
+        guide.isHidden = true
+        guide.translatesAutoresizingMaskIntoConstraints = false
+
         let container = NSView()
         container.autoresizingMask = [.width, .height]
         container.wantsLayer = true
@@ -194,7 +229,11 @@ final class ReaderSpreadViewController: NSViewController {
         container.addSubview(scroll)
         container.addSubview(spinner)
         container.addSubview(message)
+        container.addSubview(guide)
         NSLayoutConstraint.activate([
+            guide.centerXAnchor.constraint(equalTo: container.centerXAnchor),
+            guide.centerYAnchor.constraint(equalTo: container.centerYAnchor),
+            guide.widthAnchor.constraint(lessThanOrEqualTo: container.widthAnchor, constant: -80),
             spinner.centerXAnchor.constraint(equalTo: container.centerXAnchor),
             spinner.centerYAnchor.constraint(equalTo: container.centerYAnchor),
             message.centerXAnchor.constraint(equalTo: container.centerXAnchor),
@@ -209,24 +248,37 @@ final class ReaderSpreadViewController: NSViewController {
         view = container
     }
 
-    /// この組を表示する。spread が nil なら空にする（部品の準備用）
-    func show(spread: Int?, force: Bool) {
+    /// その値（ページ番号か、案内を表す値）で始まる組を表示する。nil なら空にする（部品の準備用）
+    func show(key spreadKey: Int?, force: Bool) {
         _ = view // 画面の部品を用意しておく
-        let key = "\(spread.map(String.init) ?? "-")-\(model.layout.rawValue)-\(model.rightToLeft)-\(model.generation)"
+        let key = "\(spreadKey.map(String.init) ?? "-")-\(model.layout.rawValue)-\(model.rightToLeft)-\(model.generation)-\(model.spreads.count)"
         if !force, key == shownKey { return }
         shownKey = key
         token += 1
         loading?.cancel()
         scroll.magnification = 1
         message.isHidden = true
+        guide.isHidden = true
+        canvas.setAccessibilityElement(true)
 
-        guard let spread, model.spreads.indices.contains(spread) else {
+        guard let spreadKey, let pages = model.spread(startingAt: spreadKey) else {
             canvas.images = []
             canvas.setAccessibilityLabel(nil)
             spinner.stopAnimation(nil)
             return
         }
-        let pages = model.spreads[spread]
+        // ページではないもの：「次は ○○」の案内と、その先（開いている最中の表示）
+        if spreadKey < 0 {
+            canvas.images = []
+            canvas.setAccessibilityLabel(nil)
+            canvas.setAccessibilityElement(false)
+            switch spreadKey {
+            case ReaderModel.Slot.nextGuide: showGuide(forward: true)
+            case ReaderModel.Slot.previousGuide: showGuide(forward: false)
+            default: spinner.startAnimation(nil)
+            }
+            return
+        }
         // 画面の左から並べる順（右から左に読むなら、先のページが右）
         let visual = model.rightToLeft ? Array(pages.reversed()) : pages
         let total = model.pages.count
@@ -266,6 +318,23 @@ final class ReaderSpreadViewController: NSViewController {
                 self.message.isHidden = false
             }
         }
+    }
+
+    private func showGuide(forward: Bool) {
+        spinner.stopAnimation(nil)
+        guard let neighbor = forward ? model.nextNeighbor : model.previousNeighbor else { return }
+        guideForward = forward
+        guideCaption.stringValue = forward ? String(localized: "Up Next") : String(localized: "Before This")
+        guideName.stringValue = neighbor.name
+        guideHint.stringValue = forward
+            ? String(localized: "Turn the page once more to keep reading.")
+            : String(localized: "Turn back once more to open it at its last page.")
+        guideButton.title = String(localized: "Open")
+        guide.isHidden = false
+    }
+
+    @objc private func openNeighbor() {
+        if guideForward { model.openNext() } else { model.openPrevious() }
     }
 
     @objc private func toggleZoom(_ sender: NSClickGestureRecognizer) {

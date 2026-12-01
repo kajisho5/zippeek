@@ -365,7 +365,47 @@ if LC_ALL=en_US.UTF-8 "$Z" l -ba ~/Desktop/zp-read/manga-sample.zip | grep -q "�
 else echo "不合格: 元の zip が変わった" | tee -a "$LOG"; fi
 [ -n "$NEW" ] && LC_ALL=en_US.UTF-8 "$Z" l -ba ~/Desktop/zp-read/"$NEW" | tee -a "$LOG"
 quit
-echo "== 画面操作テストのまとめ"; grep -E "^(合格|不合格)" "$LOG" || true
+
+# 13) 0.6.1 の機能：読み終わったら、同じ場所にある次の zip へ続けて読む（名前の数字順：2 の次は 10）
+defaults delete $ID 2>/dev/null; defaults write $ID hasSeenWelcome -bool true
+defaults write $ID readerRightToLeft -bool true; defaults write $ID readerLayout -string single
+rm -rf ~/zp-vol && mkdir -p ~/zp-vol
+swift scripts/make-manga-sample.swift ~/zp-vol/manga-vol-2.zip | tee -a "$LOG"
+cp ~/zp-vol/manga-vol-2.zip ~/zp-vol/manga-vol-1.zip; cp ~/zp-vol/manga-vol-2.zip ~/zp-vol/manga-vol-10.zip
+open -a "$APP" ~/zp-vol/manga-vol-2.zip; sleep 6
+$T press $ID "Read" "読む" | tee -a "$LOG"; sleep 5
+$T key 119; sleep 2   # end（最後のページ）
+$T key 123; sleep 3   # ←（次へ）→「次は」の案内
+shot "test-18-next-guide" 1
+$T dump $ID > "$OUT/ax-next-guide.txt" 2>&1
+if $T has $ID "manga-vol-10.zip" > /dev/null; then echo "合格: 最後のページの先に、次の zip（2 の次は 10）の案内が出た" | tee -a "$LOG"
+else echo "不合格: 次の zip の案内が出なかった" | tee -a "$LOG"; fi
+$T key 123; sleep 7   # もう一度進む → 次の zip を開く
+$T windows $ID | tee "$OUT/ui-test-windows-6.txt"
+shot "test-19-next-opened" 1
+if grep -q "manga-vol-10.zip" "$OUT/ui-test-windows-6.txt" && $T has $ID "1 / 12" > /dev/null; then echo "合格: もう一度進むと、次の zip の1ページ目が開いた" | tee -a "$LOG"
+else echo "不合格: 次の zip が開かなかった" | tee -a "$LOG"; fi
+$T key 124; sleep 3   # →（戻る）→「前は」の案内
+if $T has $ID "manga-vol-2.zip" > /dev/null; then echo "合格: 最初のページで戻ると、前の zip の案内が出た" | tee -a "$LOG"
+else echo "不合格: 前の zip の案内が出なかった" | tee -a "$LOG"; fi
+$T key 124; sleep 7   # もう一度戻る → 前の zip を最後のページから開く
+$T windows $ID | tee "$OUT/ui-test-windows-7.txt"
+shot "test-20-previous-opened" 1
+if grep -q "manga-vol-2.zip" "$OUT/ui-test-windows-7.txt" && $T has $ID "12 / 12" > /dev/null; then echo "合格: もう一度戻ると、前の zip の最後のページが開いた" | tee -a "$LOG"
+else echo "不合格: 前の zip が開かなかった" | tee -a "$LOG"; fi
+quit
+# デスクトップにある zip で、Mac が「フォルダへのアクセス」を聞いてくるか（記録用。合否には入れない）
+rm -rf ~/Desktop/zp-vol && mkdir -p ~/Desktop/zp-vol && cp ~/zp-vol/manga-vol-1.zip ~/zp-vol/manga-vol-2.zip ~/Desktop/zp-vol/
+open -a "$APP" ~/Desktop/zp-vol/manga-vol-1.zip; sleep 6
+$T press $ID "Read" "読む" | tee -a "$LOG"; sleep 5
+$T key 119; sleep 4
+shot "test-21-desktop-end" 1
+echo "デスクトップでの確認の有無: $($T allow)" | tee -a "$LOG"
+$T key 123; sleep 3
+if $T has $ID "manga-vol-2.zip" > /dev/null; then echo "記録: デスクトップでも次の zip の案内が出た" | tee -a "$LOG"
+else echo "記録: デスクトップでは次の zip の案内が出なかった" | tee -a "$LOG"; fi
+quit
+echo "== 画面操作テストのまとめ"; grep -E "^(合格|不合格|記録|デスクトップ)" "$LOG" || true
 
 # 落ちたときの記録（あれば）
 mkdir -p "$OUT/crash"
